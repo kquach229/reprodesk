@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "collectedAt": "2026-05-19T18:30:00.000Z",
+    "hostname": "DESK-042",
+    "collectorVersion": "1.0.0",
+    "username": "jsmith"
+  },
+  "system": {
+    "osName": "Microsoft Windows 11 Pro",
+    "osVersion": "10.0.26100",
+    "osBuild": "26100",
+    "manufacturer": "Dell Inc.",
+    "model": "Latitude 5540",
+    "processor": "Intel(R) Core(TM) i7-1365U",
+    "totalMemoryGb": 16,
+    "uptimeHours": 312,
+    "lastBoot": "2026-05-06T10:15:00.000Z"
+  },
+  "network": {
+    "adapters": [
+      {
+        "name": "Wi-Fi",
+        "description": "Intel(R) Wi-Fi 6E AX211 160MHz",
+        "status": "Up",
+        "macAddress": "AA-BB-CC-DD-EE-FF",
+        "ipv4": ["192.168.1.87"],
+        "ipv6": ["fe80::1"],
+        "dnsServers": ["192.168.1.1"],
+        "gateway": "192.168.1.1"
+      },
+      {
+        "name": "Tailscale",
+        "description": "Tailscale Tunnel",
+        "status": "Disconnected",
+        "macAddress": "",
+        "ipv4": [],
+        "dnsServers": [],
+        "gateway": null
+      }
+    ],
+    "dnsServers": ["192.168.1.1"],
+    "pingResults": [
+      { "target": "8.8.8.8", "success": true, "avgMs": 24 },
+      { "target": "1.1.1.1", "success": true, "avgMs": 22 },
+      { "target": "DESK-042", "success": true, "avgMs": 1 }
+    ]
+  },
+  "storage": {
+    "drives": [
+      { "drive": "C:", "totalGb": 476.94, "freeGb": 28.12, "usedPercent": 94 }
+    ]
+  },
+  "software": {
+    "installedApps": [
+      { "name": "Microsoft 365 Apps for enterprise", "version": "16.0.18730", "publisher": "Microsoft Corporation" },
+      { "name": "GlobalProtect", "version": "6.2.3", "publisher": "Palo Alto Networks" },
+      { "name": "Google Chrome", "version": "136.0.7103.114", "publisher": "Google LLC" }
+    ]
+  },
+  "services": {
+    "critical": [
+      { "name": "Spooler", "displayName": "Print Spooler", "status": "Stopped", "startType": "Automatic" },
+      { "name": "Dnscache", "displayName": "DNS Client", "status": "Running", "startType": "Automatic" },
+      { "name": "Dhcp", "displayName": "DHCP Client", "status": "Running", "startType": "Automatic" },
+      { "name": "Netman", "displayName": "Network Connections", "status": "Running", "startType": "Manual" },
+      { "name": "RemoteAccess", "displayName": "Routing and Remote Access", "status": "Running", "startType": "Manual" }
+    ]
+  },
+  "raw": {
+    "ipconfig": "Windows IP Configuration\n\n   Host Name . . . . . . . . . . . . : DESK-042",
+    "systeminfo": "Host Name: DESK-042\nOS Name: Microsoft Windows 11 Pro",
+    "netshInterface": "Admin State    State          Type             Interface Name\n-------------------------------------------------------------------------\nEnabled        Connected      Dedicated        Wi-Fi",
+    "routePrint": "Network Destination        Netmask          Gateway       Interface",
+    "recentErrors": "2026-05-19 14:22 [10016] Microsoft-Windows-DistributedCOM: application-specific permission"
+  }
+}
