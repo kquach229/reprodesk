@@ -20,6 +20,9 @@
 # production
 /build
 
+# reprodesk uploads (dev)
+/data/
+
 # misc
 .DS_Store
 *.pem
