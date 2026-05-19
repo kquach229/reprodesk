@@ -25,46 +25,57 @@ export default function Home() {
           </p>
         </section>
 
-        <section className="mb-16 grid gap-8 lg:grid-cols-2">
+        <section className="mb-12 grid gap-6 md:grid-cols-2">
           <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-8">
-            <h2 className="text-xl font-semibold">1. Collect on Windows</h2>
+            <h2 className="text-xl font-semibold">Collect on Windows</h2>
             <p className="mt-2 text-sm text-zinc-400">
-              Run the PowerShell collector on the affected PC. It gathers OS,
-              network, DNS, disk, services, software, pings, and recent event
-              log errors into one JSON file.
+              PowerShell script — OS, network, DNS, disk, services, software,
+              pings, and recent event log errors.
             </p>
             <a
               href="/collector/Collect-ReproDesk.ps1"
               download="Collect-ReproDesk.ps1"
-              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-cyan-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-cyan-500"
+              className="mt-6 inline-flex rounded-lg bg-cyan-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-cyan-500"
             >
-              Download collector (.ps1)
+              Download .ps1
             </a>
             <p className="mt-4 font-mono text-xs text-zinc-500">
-              .\\Collect-ReproDesk.ps1
-            </p>
-            <p className="mt-2 text-xs text-zinc-500">
-              Output: Desktop\\reprodesk-report.json
+              .\Collect-ReproDesk.ps1
             </p>
           </div>
 
-          <div className="flex flex-col items-center justify-center">
-            <h2 className="mb-4 w-full text-center text-xl font-semibold lg:text-left">
-              2. Upload report
-            </h2>
-            <UploadForm />
-            <p className="mt-4 text-center text-xs text-zinc-500">
-              Try the{" "}
-              <Link
-                href="/sample-report.json"
-                className="text-cyan-400 hover:underline"
-                target="_blank"
-              >
-                sample report
-              </Link>{" "}
-              to preview the dashboard.
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-8">
+            <h2 className="text-xl font-semibold">Collect on macOS</h2>
+            <p className="mt-2 text-sm text-zinc-400">
+              Shell script — hardware, network, DNS, disk, launchd daemons,
+              applications, pings, and recent unified log errors.
+            </p>
+            <a
+              href="/collector/Collect-ReproDesk-mac.sh"
+              download="Collect-ReproDesk-mac.sh"
+              className="mt-6 inline-flex rounded-lg bg-cyan-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-cyan-500"
+            >
+              Download .sh
+            </a>
+            <p className="mt-4 font-mono text-xs text-zinc-500">
+              chmod +x Collect-ReproDesk-mac.sh && ./Collect-ReproDesk-mac.sh
             </p>
           </div>
+        </section>
+
+        <section className="mb-16 flex flex-col items-center">
+          <h2 className="mb-4 text-xl font-semibold">Upload report</h2>
+          <UploadForm />
+          <p className="mt-4 text-center text-xs text-zinc-500">
+            Sample reports:{" "}
+            <Link href="/sample-report.json" className="text-cyan-400 hover:underline" target="_blank">
+              Windows
+            </Link>
+            {" · "}
+            <Link href="/sample-report-macos.json" className="text-cyan-400 hover:underline" target="_blank">
+              macOS
+            </Link>
+          </p>
         </section>
 
         <section className="border-t border-zinc-800 pt-12">
@@ -74,13 +85,13 @@ export default function Home() {
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
               "Default gateway & DNS",
-              "VPN adapter status",
+              "VPN / utun adapters",
               "Disk space warnings",
-              "Critical services",
+              "Critical services / daemons",
               "Ping connectivity",
-              "Print spooler",
+              "Printing (Spooler / CUPS)",
               "Installed software",
-              "System event errors",
+              "System log errors",
             ].map((item) => (
               <li
                 key={item}
@@ -95,3 +106,4 @@ export default function Home() {
     </div>
   );
 }
+

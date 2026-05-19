@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "collectedAt": "2026-05-19T20:00:00.000Z",
+    "hostname": "MacBook-Pro-Kenny",
+    "collectorVersion": "1.0.0",
+    "username": "kenny",
+    "platform": "macos"
+  },
+  "system": {
+    "osName": "macOS",
+    "osVersion": "15.4",
+    "osBuild": "24E248",
+    "manufacturer": "Apple",
+    "model": "MacBookPro18,1",
+    "processor": "Apple M1 Pro",
+    "totalMemoryGb": 16,
+    "uptimeHours": 96,
+    "lastBoot": "2026-05-15T08:00:00.000Z"
+  },
+  "network": {
+    "adapters": [
+      {
+        "name": "Wi-Fi",
+        "description": "en0",
+        "status": "Up",
+        "macAddress": "aa:bb:cc:dd:ee:ff",
+        "ipv4": ["192.168.1.42"],
+        "ipv6": ["fe80::1"],
+        "dnsServers": [],
+        "gateway": "192.168.1.1"
+      },
+      {
+        "name": "utun4",
+        "description": "VPN tunnel",
+        "status": "Inactive",
+        "ipv4": [],
+        "gateway": null
+      }
+    ],
+    "dnsServers": ["192.168.1.1"],
+    "pingResults": [
+      { "target": "8.8.8.8", "success": true, "avgMs": 18 },
+      { "target": "1.1.1.1", "success": true, "avgMs": 20 },
+      { "target": "MacBook-Pro-Kenny", "success": true, "avgMs": 1 }
+    ]
+  },
+  "storage": {
+    "drives": [
+      { "drive": "/ (root)", "totalGb": 460, "freeGb": 22, "usedPercent": 95 }
+    ]
+  },
+  "software": {
+    "installedApps": [
+      { "name": "Microsoft Outlook", "version": "16.95", "publisher": null },
+      { "name": "Google Chrome", "version": "136.0.7103.114", "publisher": null },
+      { "name": "Tailscale", "version": "1.78.0", "publisher": null }
+    ]
+  },
+  "services": {
+    "critical": [
+      { "name": "com.apple.mDNSResponder", "displayName": "mDNSResponder", "status": "Running", "startType": "System" },
+      { "name": "org.cups.cupsd", "displayName": "CUPS (Printing)", "status": "Stopped", "startType": "System" },
+      { "name": "com.apple.configd", "displayName": "configd", "status": "Running", "startType": "System" }
+    ]
+  },
+  "raw": {
+    "ifconfig": "en0: flags=8863<UP,BROADCAST,RUNNING,SIMPLEX,MULTICAST>",
+    "netstat": "Routing tables",
+    "system_profiler": "System Version: macOS 15.4",
+    "diskutil": "/dev/disk3s1s1   460GB",
+    "recentErrors": "2026-05-19 14:10 Wi-Fi: association denied"
+  }
+}

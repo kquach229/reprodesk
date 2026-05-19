@@ -194,6 +194,7 @@ $report = @{
     hostname         = $env:COMPUTERNAME
     collectorVersion = $CollectorVersion
     username         = $env:USERNAME
+    platform         = "windows"
   }
   system        = @{
     osName          = $os.Caption

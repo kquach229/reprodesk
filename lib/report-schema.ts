@@ -47,6 +47,7 @@ export const reproDeskReportSchema = z.object({
     hostname: z.string(),
     collectorVersion: z.string(),
     username: z.string().optional(),
+    platform: z.enum(["windows", "macos"]).optional(),
   }),
   system: z.object({
     osName: z.string(),

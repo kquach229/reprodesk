@@ -4,7 +4,8 @@
     "collectedAt": "2026-05-19T18:30:00.000Z",
     "hostname": "DESK-042",
     "collectorVersion": "1.0.0",
-    "username": "jsmith"
+    "username": "jsmith",
+    "platform": "windows"
   },
   "system": {
     "osName": "Microsoft Windows 11 Pro",

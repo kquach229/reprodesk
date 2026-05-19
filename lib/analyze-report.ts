@@ -1,4 +1,9 @@
 import type { ReproDeskReport } from "./report-schema";
+import {
+  getPlatform,
+  isAdapterActive,
+  type Platform,
+} from "./platform";
 
 export type InsightSeverity = "critical" | "warning" | "info";
 
@@ -16,7 +21,19 @@ export interface ReportAnalysis {
   insights: Insight[];
 }
 
-const CRITICAL_SERVICES = ["Spooler", "Dnscache", "Dhcp", "Netman", "RemoteAccess"];
+const WINDOWS_CRITICAL_SERVICES = [
+  "Spooler",
+  "Dnscache",
+  "Dhcp",
+  "Netman",
+  "RemoteAccess",
+];
+
+const MACOS_CRITICAL_SERVICES = [
+  "com.apple.mDNSResponder",
+  "org.cups.cupsd",
+  "com.apple.configd",
+];
 
 function scoreFromInsights(insights: Insight[]): number {
   let score = 100;
@@ -28,11 +45,55 @@ function scoreFromInsights(insights: Insight[]): number {
   return Math.max(0, Math.min(100, score));
 }
 
+function networkHints(platform: Platform) {
+  if (platform === "macos") {
+    return {
+      noAdapter:
+        "Check Wi-Fi/Ethernet in System Settings, disable airplane mode, and verify VPN is connected if required.",
+      noGateway:
+        "Verify DHCP or static IP in System Settings → Network. Reconnect VPN or run: sudo route -n flush",
+      noDns:
+        "Set DNS in System Settings → Network → Details → DNS, then run: sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder",
+    };
+  }
+  return {
+    noAdapter:
+      "Check physical connections, Wi-Fi toggle, airplane mode, and disabled adapters in Network Connections.",
+    noGateway:
+      "Verify DHCP, VPN connection, or static IP settings. Run ipconfig /renew or reconnect VPN.",
+    noDns:
+      "Set DNS to your org resolvers or 8.8.8.8/1.1.1.1 temporarily, then flush DNS: ipconfig /flushdns.",
+  };
+}
+
+function diskHints(platform: Platform, drive: string) {
+  if (platform === "macos") {
+    return {
+      critical: `Free space on ${drive} — macOS updates, Xcode, and Time Machine local snapshots often fill the boot volume.`,
+      warning: "Open About This Mac → Storage, remove large files, and clear ~/Library/Caches.",
+    };
+  }
+  return {
+    critical:
+      "Free space on system drive — Windows updates, Outlook OST, and temp files often fail when disk is full.",
+    warning: "Run Disk Cleanup, clear %TEMP%, and archive large user data.",
+  };
+}
+
+function isServiceRunning(status: string): boolean {
+  const s = status.toLowerCase();
+  return s === "running" || s === "active";
+}
+
 export function analyzeReport(report: ReproDeskReport): ReportAnalysis {
   const insights: Insight[] = [];
+  const platform = getPlatform(report);
+  const hints = networkHints(platform);
+  const criticalServices =
+    platform === "macos" ? MACOS_CRITICAL_SERVICES : WINDOWS_CRITICAL_SERVICES;
 
-  const activeAdapters = report.network.adapters.filter(
-    (a) => a.status.toLowerCase() === "up",
+  const activeAdapters = report.network.adapters.filter((a) =>
+    isAdapterActive(a.status),
   );
   const hasDefaultRoute = activeAdapters.some((a) => a.gateway && a.gateway.length > 0);
 
@@ -42,8 +103,7 @@ export function analyzeReport(report: ReproDeskReport): ReportAnalysis {
       severity: "critical",
       title: "No active network adapters",
       detail: "All adapters appear down or disconnected.",
-      suggestion:
-        "Check physical connections, Wi-Fi toggle, airplane mode, and disabled adapters in Network Connections.",
+      suggestion: hints.noAdapter,
     });
   } else if (!hasDefaultRoute) {
     insights.push({
@@ -51,8 +111,7 @@ export function analyzeReport(report: ReproDeskReport): ReportAnalysis {
       severity: "critical",
       title: "No default gateway detected",
       detail: "Active adapters found but no default route is configured.",
-      suggestion:
-        "Verify DHCP, VPN connection, or static IP settings. Run ipconfig /renew or reconnect VPN.",
+      suggestion: hints.noGateway,
     });
   }
 
@@ -63,8 +122,7 @@ export function analyzeReport(report: ReproDeskReport): ReportAnalysis {
       severity: "warning",
       title: "No DNS servers configured",
       detail: "Name resolution may fail for websites and internal resources.",
-      suggestion:
-        "Set DNS to your org resolvers or 8.8.8.8/1.1.1.1 temporarily, then flush DNS: ipconfig /flushdns.",
+      suggestion: hints.noDns,
     });
   } else if (globalDns.every((d) => d === "127.0.0.1" || d.startsWith("127."))) {
     insights.push({
@@ -99,14 +157,14 @@ export function analyzeReport(report: ReproDeskReport): ReportAnalysis {
   }
 
   for (const drive of report.storage.drives) {
+    const disk = diskHints(platform, drive.drive);
     if (drive.usedPercent >= 95) {
       insights.push({
         id: `disk-critical-${drive.drive}`,
         severity: "critical",
         title: `Disk nearly full: ${drive.drive}`,
         detail: `${drive.usedPercent}% used (${drive.freeGb} GB free of ${drive.totalGb} GB)`,
-        suggestion:
-          "Free space on system drive — Windows updates, Outlook OST, and temp files often fail when disk is full.",
+        suggestion: disk.critical,
       });
     } else if (drive.usedPercent >= 85) {
       insights.push({
@@ -114,33 +172,38 @@ export function analyzeReport(report: ReproDeskReport): ReportAnalysis {
         severity: "warning",
         title: `Low disk space: ${drive.drive}`,
         detail: `${drive.usedPercent}% used (${drive.freeGb} GB free)`,
-        suggestion: "Run Disk Cleanup, clear %TEMP%, and archive large user data.",
+        suggestion: disk.warning,
       });
     }
   }
 
   for (const svc of report.services.critical) {
-    const stopped = svc.status.toLowerCase() !== "running";
-    if (stopped && CRITICAL_SERVICES.includes(svc.name)) {
-      const isSpooler = svc.name === "Spooler";
+    if (!isServiceRunning(svc.status) && criticalServices.includes(svc.name)) {
+      const isPrint =
+        svc.name === "Spooler" || svc.name === "org.cups.cupsd";
       insights.push({
         id: `service-stopped-${svc.name}`,
-        severity: isSpooler ? "warning" : "critical",
-        title: `Service stopped: ${svc.displayName ?? svc.name}`,
+        severity: isPrint ? "warning" : "critical",
+        title: `Service not running: ${svc.displayName ?? svc.name}`,
         detail: `Status: ${svc.status}, Start type: ${svc.startType ?? "unknown"}`,
-        suggestion: isSpooler
-          ? "Start the Print Spooler service — printing will fail until it is running."
-          : `Try: Start-Service ${svc.name} (as admin) and check Event Viewer for dependency failures.`,
+        suggestion:
+          platform === "macos"
+            ? isPrint
+              ? "Start printing services: sudo launchctl kickstart -k system/org.cups.cupsd"
+              : `Check the daemon in Console or run: sudo launchctl kickstart -k system/${svc.name}`
+            : isPrint
+              ? "Start the Print Spooler service — printing will fail until it is running."
+              : `Try: Start-Service ${svc.name} (as admin) and check Event Viewer for dependency failures.`,
       });
     }
   }
 
   const vpnAdapter = report.network.adapters.find((a) =>
-    /vpn|wireguard|wintun|tailscale|zerotier|cisco|fortinet|globalprotect/i.test(
+    /vpn|wireguard|wintun|tailscale|zerotier|cisco|fortinet|globalprotect|utun/i.test(
       `${a.name} ${a.description ?? ""}`,
     ),
   );
-  if (vpnAdapter && vpnAdapter.status.toLowerCase() !== "up") {
+  if (vpnAdapter && !isAdapterActive(vpnAdapter.status)) {
     insights.push({
       id: "vpn-adapter-down",
       severity: "warning",
@@ -158,7 +221,9 @@ export function analyzeReport(report: ReproDeskReport): ReportAnalysis {
       title: "Extended uptime",
       detail: `System has been up for ${Math.round(report.system.uptimeHours)} hours (~${Math.round(report.system.uptimeHours / 24)} days).`,
       suggestion:
-        "A reboot can clear memory leaks and stuck drivers — schedule one if issues are intermittent.",
+        platform === "macos"
+          ? "A restart can clear stuck network extensions and memory pressure — schedule one if issues are intermittent."
+          : "A reboot can clear memory leaks and stuck drivers — schedule one if issues are intermittent.",
     });
   }
 

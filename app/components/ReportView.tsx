@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReportAnalysis } from "@/lib/analyze-report";
+import { getPlatform, platformLabel } from "@/lib/platform";
 import type { ReproDeskReport } from "@/lib/report-schema";
 import Link from "next/link";
 import { useState } from "react";
@@ -53,6 +54,7 @@ export function ReportView({
   id: string;
 }) {
   const collected = new Date(report.meta.collectedAt).toLocaleString();
+  const platform = getPlatform(report);
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10">
@@ -65,6 +67,10 @@ export function ReportView({
             {report.meta.hostname}
           </h1>
           <p className="mt-1 text-sm text-zinc-400">
+            <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-xs font-medium text-zinc-300">
+              {platformLabel(platform)}
+            </span>
+            {" · "}
             Collected {collected}
             {report.meta.username ? ` · ${report.meta.username}` : ""}
             {" · "}
@@ -133,7 +139,7 @@ export function ReportView({
               key={a.name}
               label={a.name}
               value={`${a.status}${a.gateway ? ` · gw ${a.gateway}` : ""}`}
-              highlight={a.status.toLowerCase() !== "up"}
+              highlight={!["up", "active", "connected"].includes(a.status.toLowerCase())}
             />
           ))}
           {report.network.pingResults.map((p) => (
@@ -166,7 +172,7 @@ export function ReportView({
               key={s.name}
               label={s.displayName ?? s.name}
               value={s.status}
-              highlight={s.status.toLowerCase() !== "running"}
+              highlight={!["running", "active"].includes(s.status.toLowerCase())}
             />
           ))}
         </Card>
